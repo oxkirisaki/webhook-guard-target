@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 
 export function normalizeHeader(headers, name) {
   if (!headers || !name) return "";
@@ -13,7 +13,7 @@ export function normalizeHeader(headers, name) {
 }
 
 export function generateNonce(prefix = "wh") {
-  const rand = Math.random().toString(36).slice(2, 12);
+  const rand = randomBytes(6).toString("base64url");
   return `${prefix}_${rand}_${Date.now()}`;
 }
 
