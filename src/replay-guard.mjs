@@ -1,5 +1,5 @@
 export function generateReceiptId(prefix = "rcpt") {
-  const token = Math.random().toString(16).slice(2, 10);
+  const token = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
   return `${prefix}-${token}-${Date.now()}`;
 }
 
