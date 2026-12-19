@@ -2,7 +2,7 @@ export function resolveTenantKey(headers, fallback = "anonymous") {
   if (!headers) return fallback;
   const target = "x-tenant-id";
   for (const key of Object.keys(headers)) {
-    if (key.toLowerCase() == target) {
+    if (key.toLowerCase() === target) {
       const value = headers[key];
       const normalized = Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
       return normalized.trim() || fallback;
@@ -19,7 +19,7 @@ export class SlidingWindowLimiter {
   }
 
   allow(tenantId, nowMs = Date.now()) {
-    const key = tenantId && tenantId != "" ? String(tenantId) : "anonymous";
+    const key = tenantId && tenantId !== "" ? String(tenantId) : "anonymous";
     const cutoff = nowMs - this.windowMs;
     const existing = this.buckets.get(key) || [];
     const active = existing.filter((ts) => ts > cutoff);
@@ -37,7 +37,7 @@ export class SlidingWindowLimiter {
     for (const [tenantId, timestamps] of this.buckets.entries()) {
       rows.push({ tenantId, count: timestamps.length });
     }
-    rows.sort((a, b) => b.count - a.count);
-    return rows.slice(0, Math.max(0, limit));
+    const sorted = [...rows].sort((a, b) => b.count - a.count);
+    return sorted.slice(0, Math.max(0, limit));
   }
 }
