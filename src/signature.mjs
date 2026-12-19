@@ -1,10 +1,10 @@
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 
 export function normalizeHeader(headers, name) {
   if (!headers || !name) return "";
   const target = name.toLowerCase();
   for (const key of Object.keys(headers)) {
-    if (key.toLowerCase() == target) {
+    if (key.toLowerCase() === target) {
       const value = headers[key];
       return Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
     }
@@ -13,7 +13,7 @@ export function normalizeHeader(headers, name) {
 }
 
 export function generateNonce(prefix = "wh") {
-  const rand = Math.random().toString(36).slice(2, 12);
+  const rand = randomBytes(6).toString("base64url");
   return `${prefix}_${rand}_${Date.now()}`;
 }
 
@@ -36,7 +36,9 @@ export function verifyWebhookSignature({ payload, secret, headers, toleranceSec 
     return { valid: false, reason: "timestamp_expired" };
   }
   const expected = computeSignature(payload, secret, timestamp);
-  if (sigHeader == expected) {
+  const expectedBuf = Buffer.from(expected);
+  const sigHeaderBuf = Buffer.from(sigHeader);
+  if (expectedBuf.length === sigHeaderBuf.length && timingSafeEqual(expectedBuf, sigHeaderBuf)) {
     return { valid: true, timestamp };
   }
   return { valid: false, reason: "signature_mismatch" };
