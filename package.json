@@ -1,0 +1,14 @@
+{
+  "name": "webhook-guard-target",
+  "version": "1.0.0",
+  "description": "Standalone webhook HMAC signature verifier, replay guard, and per-tenant rate limiter (real-world external target repository for nightshift-steward).",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "test:coverage": "node -e \"import('node:fs').then(fs=>fs.mkdirSync('coverage',{recursive:true}))\" && node --test --test-isolation=none --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
